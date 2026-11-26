@@ -45,12 +45,7 @@ function KIBerater({
               <p>
                 Wetterlage: {wetter.beschreibung}
               </p>
-
-              <p>
-                <small>
-                  Aktuell werden Testdaten angezeigt.
-                </small>
-              </p>
+              
             </div>
           ) : (
             <p>Keine Wetterdaten vorhanden.</p>

@@ -5,21 +5,13 @@ import Navigation from './komponenten/Navigation';
 import Startseite from './seiten/Startseite';
 import Wetterseite from './seiten/Wetterseite';
 import KIBerater from './seiten/KIBerater';
-import type { WetterDaten } from './typen/wetter';
+import useWetter from './hooks/useWetter';
 
 function App() {
   const [ort, setOrt] = useState<string>('');
   const [datum, setDatum] = useState<string>('');
-  const testWetter: WetterDaten | null =
-    ort.trim() && datum
-      ? {
-          datum: datum,
-          temperaturMin: 8,
-          temperaturMax: 15,
-          niederschlagsWahrscheinlichkeit: 30,
-          beschreibung: 'Teilweise bewölkt'
-        }
-      : null;
+
+  const { wetter, wirdGeladen, fehler, neuLaden } = useWetter(ort, datum);
 
   return (
     <>
@@ -50,7 +42,10 @@ function App() {
               <Wetterseite
                 ort={ort}
                 datum={datum}
-                wetter={testWetter}
+                wetter={wetter}
+                wirdGeladen={wirdGeladen}
+                fehler={fehler}
+                onNeuLaden={neuLaden}
               />
             }
           />
@@ -61,11 +56,11 @@ function App() {
               <KIBerater
                 ort={ort}
                 datum={datum}
-                wetter={testWetter}
+                wetter={wetter}
               />
             }
           />
-          
+
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>

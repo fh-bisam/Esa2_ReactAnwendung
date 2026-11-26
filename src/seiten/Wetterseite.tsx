@@ -1,4 +1,3 @@
-
 import { Link } from 'react-router-dom';
 
 import type { AusflugsAuswahl } from '../typen/ausflug';
@@ -7,12 +6,18 @@ import WetterKarte from '../komponenten/WetterKarte';
 
 interface WetterseiteProps extends AusflugsAuswahl {
   wetter: WetterDaten | null;
+  wirdGeladen: boolean;
+  fehler: string | null;
+  onNeuLaden: () => void;
 }
 
 function Wetterseite({
   ort,
   datum,
-  wetter
+  wetter,
+  wirdGeladen,
+  fehler,
+  onNeuLaden
 }: WetterseiteProps) {
   return (
     <section>
@@ -28,18 +33,27 @@ function Wetterseite({
             Ausflugsdatum: <strong>{datum}</strong>
           </p>
 
-          {wetter && <WetterKarte wetter={wetter} />}
+          {wirdGeladen && <p>Wetterdaten werden geladen...</p>}
 
-          <p>
-            <small>
-              Hinweis: Aktuell werden Testdaten verwendet.
-              Die Open-Meteo-API wird später eingebunden.
-            </small>
-          </p>
+          {!wirdGeladen && fehler && (
+            <div role="alert">
+              <p>Fehler: {fehler}</p>
+              <button type="button" onClick={onNeuLaden}>
+                Neu laden
+              </button>
+            </div>
+          )}
 
-          <Link to="/ki-berater">
-            Weiter zum KI-Ausflugsberater
-          </Link>
+          {!wirdGeladen && !fehler && wetter && (
+            <>
+              <WetterKarte wetter={wetter} />
+              <p>
+                <Link to="/ki-berater">
+                  Weiter zum KI-Ausflugsberater
+                </Link>
+              </p>
+            </>
+          )}
         </>
       ) : (
         <>
