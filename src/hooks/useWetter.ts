@@ -8,12 +8,11 @@ function useWetter(ort: string, datum: string): WetterZustand {
   const [fehler, setFehler] = useState<string | null>(null);
   const [ladeZaehler, setLadeZaehler] = useState<number>(0);
 
+  const gesuchterOrt = ort.trim();
+  const hatGueltigeEingabe = Boolean(gesuchterOrt && datum);
+
   useEffect(() => {
-    const gesuchterOrt = ort.trim();
-    if (!gesuchterOrt || !datum) {
-      setWetter(null);
-      setFehler(null);
-      setWirdGeladen(false);
+    if (!hatGueltigeEingabe) {
       return;
     }
 
@@ -49,7 +48,7 @@ function useWetter(ort: string, datum: string): WetterZustand {
     return function bereinigen(): void {
       istAbgebrochen = true;
     };
-  }, [ort, datum, ladeZaehler]);
+  }, [gesuchterOrt, datum, hatGueltigeEingabe, ladeZaehler]);
 
   function neuLaden(): void {
     setLadeZaehler(function erhoeheZaehler(vorher): number {
@@ -57,7 +56,12 @@ function useWetter(ort: string, datum: string): WetterZustand {
     });
   }
 
-  return { wetter, wirdGeladen, fehler, neuLaden };
+  return {
+    wetter: hatGueltigeEingabe ? wetter : null,
+    wirdGeladen: hatGueltigeEingabe ? wirdGeladen : false,
+    fehler: hatGueltigeEingabe ? fehler : null,
+    neuLaden
+  };
 }
 
 export default useWetter;
