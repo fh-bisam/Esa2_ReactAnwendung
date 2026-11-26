@@ -55,18 +55,20 @@ function useAI(): KiZustand {
       await streameKiAntwort(
         anfrageNachrichten,
         function beiTextTeil(textTeil: string): void {
-          setNachrichten(function aktualisiereAntwort(vorher: KiNachricht[]): KiNachricht[] {
-            if (vorher.length === 0) {
-              return vorher;
+          setNachrichten(
+            function aktualisiereAntwort(vorher: KiNachricht[]): KiNachricht[] {
+              if (vorher.length === 0) {
+                return vorher;
+              }
+              const kopie = [...vorher];
+              const letzteNachricht = kopie[kopie.length - 1];
+              kopie[kopie.length - 1] = {
+                ...letzteNachricht,
+                content: letzteNachricht.content + textTeil
+              };
+              return kopie;
             }
-            const kopie = [...vorher];
-            const letzteNachricht = kopie[kopie.length - 1];
-            kopie[kopie.length - 1] = {
-              ...letzteNachricht,
-              content: letzteNachricht.content + textTeil
-            };
-            return kopie;
-          });
+          );
         },
         function beiAbschluss(): void {
           setWirdGestreamt(false);

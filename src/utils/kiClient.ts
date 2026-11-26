@@ -1,16 +1,20 @@
 import type {
   AusflugsKontext,
-  KiNachricht,
-  StreamChunkAntwort
+  GeminiStreamChunk,
+  KiNachricht
 } from '../typen/ki';
 
-const KI_ENDPUNKT = 'https://api.openai.com/v1/chat/completions';
-const KI_MODELL = 'gpt-4o-mini';
+const GEMINI_MODELL = 'gemini-3.5-flash';
+const GEMINI_STREAM_URL =
+  'https://generativelanguage.googleapis.com/v1beta/models/' +
+  GEMINI_MODELL +
+  ':streamGenerateContent?alt=sse';
 
 export function erstelleSystemPrompt(kontext: AusflugsKontext): string {
   const ortText = kontext.ort.trim() || 'nicht angegeben';
   const datumText = kontext.datum || 'nicht angegeben';
-  const interessenText = kontext.interessen.trim() || 'allgemeine Ausflüge und Aktivitäten';
+  const interessenText =
+    kontext.interessen.trim() || 'allgemeine Ausflüge und Aktivitäten';
 
   let wetterText = 'Keine Wetterdaten verfügbar.';
   if (kontext.wetter) {
@@ -46,42 +50,76 @@ export function erstelleSystemPrompt(kontext: AusflugsKontext): string {
   ].join('\n');
 }
 
+function wandleNachrichtenInGeminiContents(nachrichten: KiNachricht[]): Array<{
+  role: 'user' | 'model';
+  parts: Array<{ text: string }>;
+}> {
+  return nachrichten
+    .filter(function nurDialogNachrichten(eintrag): boolean {
+      return eintrag.role === 'user' || eintrag.role === 'assistant';
+    })
+    .map(function baueContent(eintrag) {
+      return {
+        role: eintrag.role === 'assistant' ? 'model' : 'user',
+        parts: [{ text: eintrag.content }]
+      };
+    });
+}
+
 export async function streameKiAntwort(
   nachrichten: KiNachricht[],
   beiTextTeil: (textTeil: string) => void,
   beiAbschluss: () => void,
   beiFehler: (fehler: Error) => void
 ): Promise<void> {
-  const apiSchluessel = import.meta.env.VITE_OPENAI_API_KEY as string | undefined;
+  const apiSchluessel = import.meta.env.VITE_GEMINI_API_KEY as
+    | string
+    | undefined;
 
   if (!apiSchluessel || !apiSchluessel.trim()) {
     beiFehler(
       new Error(
-        'API-Schlüssel fehlt. Bitte VITE_OPENAI_API_KEY in der lokalen .env-Datei hinterlegen.'
+        'API-Schlüssel fehlt. Bitte VITE_GEMINI_API_KEY in der lokalen .env-Datei hinterlegen.'
       )
     );
     return;
   }
 
+  const systemNachricht = nachrichten.find(function sucheSystem(eintrag): boolean {
+    return eintrag.role === 'system';
+  });
+
+  const requestBody: {
+    contents: Array<{ role: 'user' | 'model'; parts: Array<{ text: string }> }>;
+    systemInstruction?: { parts: Array<{ text: string }> };
+    generationConfig: { temperature: number };
+  } = {
+    contents: wandleNachrichtenInGeminiContents(nachrichten),
+    generationConfig: {
+      temperature: 0.7
+    }
+  };
+
+  if (systemNachricht && systemNachricht.content.trim()) {
+    requestBody.systemInstruction = {
+      parts: [{ text: systemNachricht.content }]
+    };
+  }
+
   try {
-    const antwort = await fetch(KI_ENDPUNKT, {
+    const antwort = await fetch(GEMINI_STREAM_URL, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: 'Bearer ' + apiSchluessel
+        'x-goog-api-key': apiSchluessel
       },
-      body: JSON.stringify({
-        model: KI_MODELL,
-        messages: nachrichten,
-        temperature: 0.7,
-        stream: true
-      })
+      body: JSON.stringify(requestBody)
     });
 
     if (!antwort.ok) {
       const fehlerDetails = await antwort.text();
       throw new Error(
-        'KI-API-Fehler (Status ' +
+        'Gemini-API-Fehler (Status ' +
           antwort.status +
           ')' +
           (fehlerDetails ? ': ' + fehlerDetails : '')
@@ -112,20 +150,19 @@ export async function streameKiAntwort(
           continue;
         }
 
-        const nutzlast = bereinigteZeile.slice(6);
-        if (nutzlast === '[DONE]') {
-          beiAbschluss();
-          return;
+        const nutzlast = bereinigteZeile.slice(6).trim();
+        if (!nutzlast || nutzlast === '[DONE]') {
+          continue;
         }
 
         try {
-          const geparst: StreamChunkAntwort = JSON.parse(nutzlast);
-          const textTeil = geparst.choices?.[0]?.delta?.content;
+          const geparst: GeminiStreamChunk = JSON.parse(nutzlast);
+          const textTeil = geparst.candidates?.[0]?.content?.parts?.[0]?.text;
           if (textTeil) {
             beiTextTeil(textTeil);
           }
         } catch {
-          // Unvollständige JSON-Zeilen oder Keep-Alive-Pakete überspringen
+          // Unvollständige JSON-Zeilen überspringen
         }
       }
     }
@@ -135,7 +172,9 @@ export async function streameKiAntwort(
     if (err instanceof Error) {
       beiFehler(err);
     } else {
-      beiFehler(new Error('Unbekannter Fehler beim Streamen der KI-Antwort.'));
+      beiFehler(
+        new Error('Unbekannter Fehler beim Streamen der Gemini-Antwort.')
+      );
     }
   }
 }

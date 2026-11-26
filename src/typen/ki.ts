@@ -14,10 +14,12 @@ export interface AusflugsKontext {
   interessen: string;
 }
 
-export interface StreamChunkAntwort {
-  choices?: Array<{
-    delta?: {
-      content?: string;
+export interface GeminiStreamChunk {
+  candidates?: Array<{
+    content?: {
+      parts?: Array<{
+        text?: string;
+      }>;
     };
   }>;
 }
