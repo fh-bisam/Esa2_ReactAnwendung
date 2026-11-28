@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 import type { AusflugsAuswahl } from '../typen/ausflug';
 import type { WetterDaten } from '../typen/wetter';
@@ -19,6 +19,12 @@ function Wetterseite({
   fehler,
   onNeuLaden
 }: WetterseiteProps) {
+  const navigiere = useNavigate();
+
+  function zurStartseite(): void {
+    navigiere('/');
+  }
+
   return (
     <section>
       <h2>Wetterübersicht</h2>
@@ -36,11 +42,27 @@ function Wetterseite({
           {wirdGeladen && <p>Wetterdaten werden geladen...</p>}
 
           {!wirdGeladen && fehler && (
-            <div role="alert">
+            <div className="fehler-box" role="alert">
               <p>Fehler: {fehler}</p>
-              <button type="button" onClick={onNeuLaden}>
-                Neu laden
-              </button>
+              <div className="ki-aktionen">
+                <button type="button" onClick={onNeuLaden}>
+                  Neu laden
+                </button>
+                <button type="button" onClick={zurStartseite}>
+                  Zur Startseite
+                </button>
+              </div>
+            </div>
+          )}
+
+          {!wirdGeladen && !fehler && !wetter && (
+            <div className="fehler-box" role="alert">
+              <p>Für die gewählten Angaben wurden keine Wetterdaten gefunden.</p>
+              <div className="ki-aktionen">
+                <button type="button" onClick={zurStartseite}>
+                  Zur Startseite
+                </button>
+              </div>
             </div>
           )}
 

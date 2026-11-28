@@ -1,3 +1,19 @@
+:root {
+  --farbe-primaer: #19314f;
+  --farbe-primaer-hover: #294d75;
+  --farbe-text: #243247;
+  --farbe-text-gedaempft: #55657d;
+  --farbe-hintergrund: #f5f7fa;
+  --farbe-flaeche: #ffffff;
+  --farbe-flaeche-weich: #eef3f9;
+  --farbe-rahmen: #d5dce5;
+  --farbe-rahmen-eingabe: #aab6c6;
+  --farbe-fehler-bg: #fdecec;
+  --farbe-fehler-rand: #e0a4a4;
+  --farbe-fehler-text: #7a1c1c;
+  --radius-karte: 8px;
+  --radius-feld: 6px;
+}
 
 * {
   box-sizing: border-box;
@@ -5,63 +21,113 @@
 
 body {
   margin: 0;
-  font-family: Arial, sans-serif;
-  color: #243247;
-  background-color: #f5f7fa;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--farbe-text);
+  background-color: var(--farbe-hintergrund);
 }
 
+/* Header & Hauptnavigation */
 header {
-  padding: 30px 20px;
+  padding: 32px 20px;
   text-align: center;
-  background-color: #19314f;
-  color: white;
+  background-color: var(--farbe-primaer);
+  color: var(--farbe-flaeche);
 }
 
 header h1 {
   margin: 0 0 8px;
+  font-size: 2rem;
+  letter-spacing: -0.01em;
+}
+
+header p {
+  margin: 0;
+  color: #dce5f2;
+  font-size: 1rem;
 }
 
 nav {
   display: flex;
   justify-content: center;
-  gap: 20px;
-  padding: 15px;
-  background-color: white;
-  border-bottom: 1px solid #ddd;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 20px;
+  background-color: var(--farbe-flaeche);
+  border-bottom: 1px solid var(--farbe-rahmen);
 }
 
 nav a {
-  color: #19314f;
+  color: var(--farbe-primaer);
   text-decoration: none;
-  padding: 8px 12px;
+  font-weight: 500;
+  padding: 8px 14px;
+  border-radius: var(--radius-feld);
+  border-bottom: 2px solid transparent;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+nav a:hover {
+  background-color: var(--farbe-flaeche-weich);
 }
 
 nav a.aktiv {
-  font-weight: bold;
-  border-bottom: 2px solid #19314f;
+  font-weight: 700;
+  background-color: var(--farbe-flaeche-weich);
+  border-bottom-color: var(--farbe-primaer);
 }
 
+/* Hauptbereich & Seitenüberschriften */
 main {
   max-width: 1000px;
   margin: 30px auto;
-  padding: 30px;
-  background-color: white;
-  border-radius: 8px;
-  min-height: 300px;
+  padding: 32px;
+  background-color: var(--farbe-flaeche);
+  border: 1px solid var(--farbe-rahmen);
+  border-radius: var(--radius-karte);
+  min-height: 320px;
 }
 
-footer {
-  padding: 20px;
-  text-align: center;
-  color: #555;
+section h2 {
+  margin-top: 0;
+  margin-bottom: 14px;
+  color: var(--farbe-primaer);
+  font-size: 1.5rem;
 }
 
-.ausflug-formular {
+section h3 {
+  margin-top: 24px;
+  margin-bottom: 10px;
+  color: var(--farbe-primaer);
+  font-size: 1.15rem;
+}
+
+section p {
+  margin: 10px 0;
+}
+
+section a {
+  display: inline-block;
+  margin-top: 12px;
+  color: var(--farbe-primaer);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+section a:hover {
+  color: var(--farbe-primaer-hover);
+}
+
+/* Formulare & Eingabefelder (Startseite & KI-Berater) */
+.ausflug-formular,
+.ki-formular {
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  max-width: 450px;
-  margin-top: 30px;
+  gap: 18px;
+  max-width: 540px;
+  margin-top: 24px;
 }
 
 .formular-feld {
@@ -71,106 +137,97 @@ footer {
 }
 
 .formular-feld label {
-  font-weight: bold;
+  font-weight: 600;
+  color: var(--farbe-text);
 }
 
 .formular-feld input {
-  padding: 12px;
-  font-size: 16px;
-  border: 1px solid #aaa;
-  border-radius: 5px;
+  padding: 12px 14px;
+  font-family: inherit;
+  font-size: 1rem;
+  color: var(--farbe-text);
+  background-color: var(--farbe-flaeche);
+  border: 1px solid var(--farbe-rahmen-eingabe);
+  border-radius: var(--radius-feld);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.ausflug-formular button {
-  padding: 12px;
-  background-color: #19314f;
-  color: white;
+.formular-feld input:focus {
+  outline: none;
+  border-color: var(--farbe-primaer);
+  box-shadow: 0 0 0 3px rgba(25, 49, 79, 0.15);
+}
+
+.formular-feld input:disabled {
+  background-color: var(--farbe-hintergrund);
+  color: var(--farbe-text-gedaempft);
+}
+
+button {
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 12px 18px;
+  background-color: var(--farbe-primaer);
+  color: var(--farbe-flaeche);
   border: none;
-  border-radius: 5px;
+  border-radius: var(--radius-feld);
   cursor: pointer;
+  transition: background-color 0.15s ease, opacity 0.15s ease;
 }
 
-.ausflug-formular button:hover {
-  background-color: #294d75;
+button:hover:not(:disabled) {
+  background-color: var(--farbe-primaer-hover);
 }
 
-.wetter-karte {
-  margin: 25px 0;
-  padding: 20px;
-  background-color: #f5f7fa;
-  border: 1px solid #d5dce5;
-  border-radius: 8px;
-}
-
-.wetter-karte h3 {
-  margin-top: 0;
-  color: #19314f;
-}
-
-.wetter-karte p {
-  margin: 12px 0;
-}
-
-.ki-hinweis {
-  padding: 10px 14px;
-  background-color: #f5f7fa;
-  border-left: 4px solid #19314f;
-  border-radius: 4px;
-  font-size: 14px;
-}
-
-.ki-wetter-box {
-  margin: 20px 0;
-  padding: 16px 20px;
-  background-color: #f5f7fa;
-  border: 1px solid #d5dce5;
-  border-radius: 8px;
-}
-
-.ki-wetter-box h3 {
-  margin-top: 0;
-  color: #19314f;
-}
-
-.ki-formular {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  max-width: 550px;
-  margin: 20px 0;
-}
-
-.ki-aktionen {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.ki-aktionen button {
-  padding: 12px 16px;
-  background-color: #19314f;
-  color: white;
-  border: none;
-  border-radius: 5px;
-  cursor: pointer;
-}
-
-.ki-aktionen button:hover:not(:disabled) {
-  background-color: #294d75;
-}
-
-.ki-aktionen button:disabled {
+button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
 
-.fehler-box {
-  margin: 16px 0;
-  padding: 14px 16px;
-  background-color: #fdecec;
-  border: 1px solid #e0a4a4;
-  border-radius: 6px;
-  color: #7a1c1c;
+:focus-visible {
+  outline: 3px solid var(--farbe-primaer);
+  outline-offset: 2px;
+}
+
+/* Wetterkarte & Wetterbox */
+.wetter-karte,
+.ki-wetter-box {
+  margin: 22px 0;
+  padding: 20px 24px;
+  background-color: var(--farbe-hintergrund);
+  border: 1px solid var(--farbe-rahmen);
+  border-left: 4px solid var(--farbe-primaer);
+  border-radius: var(--radius-karte);
+}
+
+.wetter-karte h3,
+.ki-wetter-box h3 {
+  margin-top: 0;
+  margin-bottom: 12px;
+  color: var(--farbe-primaer);
+}
+
+.wetter-karte p,
+.ki-wetter-box p {
+  margin: 8px 0;
+}
+
+/* KI-Ausflugsberater */
+.ki-hinweis {
+  padding: 12px 16px;
+  background-color: var(--farbe-hintergrund);
+  border-left: 4px solid var(--farbe-primaer);
+  border-radius: var(--radius-feld);
+  font-size: 0.92rem;
+  color: var(--farbe-text-gedaempft);
+}
+
+.ki-aktionen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 4px;
 }
 
 .ki-verlauf {
@@ -181,21 +238,63 @@ footer {
 }
 
 .ki-nachricht {
-  padding: 16px;
-  border-radius: 8px;
-  border: 1px solid #d5dce5;
+  padding: 16px 18px;
+  border-radius: var(--radius-karte);
+  border: 1px solid var(--farbe-rahmen);
 }
 
 .ki-nutzer {
-  background-color: #eef3f9;
+  background-color: var(--farbe-flaeche-weich);
 }
 
 .ki-assistent {
-  background-color: #f9fafc;
+  background-color: var(--farbe-hintergrund);
 }
 
 .ki-text {
   white-space: pre-wrap;
   margin: 8px 0 0;
-  line-height: 1.5;
+  line-height: 1.6;
+}
+
+/* Fehlerdarstellung */
+.fehler-box {
+  margin: 18px 0;
+  padding: 14px 18px;
+  background-color: var(--farbe-fehler-bg);
+  border: 1px solid var(--farbe-fehler-rand);
+  border-left: 4px solid var(--farbe-fehler-text);
+  border-radius: var(--radius-feld);
+  color: var(--farbe-fehler-text);
+}
+
+.fehler-box p {
+  margin: 0 0 10px;
+}
+
+.fehler-box p:last-child {
+  margin-bottom: 0;
+}
+
+/* Footer */
+footer {
+  padding: 20px;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--farbe-text-gedaempft);
+}
+
+footer p {
+  margin: 0;
+}
+
+@media (max-width: 640px) {
+  main {
+    margin: 16px 12px;
+    padding: 20px;
+  }
+
+  header h1 {
+    font-size: 1.65rem;
+  }
 }
