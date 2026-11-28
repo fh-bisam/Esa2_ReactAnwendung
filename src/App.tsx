@@ -66,7 +66,7 @@ function App() {
       </main>
 
       <footer>
-        <p>TripWise – Front-End Development ESA 2</p>
+        <p>TripWise - Front-End Development ESA 2</p>
       </footer>
     </>
   );

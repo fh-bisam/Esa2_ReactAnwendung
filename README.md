@@ -1,49 +1,83 @@
-# TripWise – Intelligenter Ausflugsplaner
+# TripWise - Intelligenter Ausflugsplaner
 
 ## 1. Projektbeschreibung
 
-TripWise ist eine Webanwendung zur Planung von Ausflügen und Kurzreisen. Die Anwendung verbindet Wettervorhersagen mit künstlicher Intelligenz, um passende Aktivitäten für einen ausgewählten Ort und ein bestimmtes Datum vorzuschlagen.
+TripWise ist eine Webanwendung mit React und TypeScript zur Planung von Ausflügen und Kurzreisen. Die Anwendung verbindet Wettervorhersagen mit künstlicher Intelligenz, um passende Aktivitäten für einen ausgewählten Ort und ein bestimmtes Datum vorzuschlagen.
 
 Nutzer können einen Ort auswählen, die Wetterbedingungen abrufen und individuelle Empfehlungen erhalten. Dabei werden sowohl die Wetterdaten als auch persönliche Interessen berücksichtigt.
 
-Das Projekt wird im Rahmen der Lehrveranstaltung Front-End Development als Gruppenarbeit entwickelt.
+Die Anwendung richtet sich an Personen, die Tagesausflüge oder Kurzreisen planen und wetterabhängige sowie interessengerechte Vorschläge erhalten möchten. Das Projekt wird im Rahmen der Lehrveranstaltung Front-End Development als Gruppenarbeit entwickelt.
 
 ## 2. Funktionen
 
-Die Anwendung besteht aus drei Ansichten:
+Die Anwendung besteht aus drei Ansichten, zwischen denen über React Router navigiert wird:
 
 ### Startseite
 
-Die Startseite stellt TripWise vor. Nutzer können einen Ort und ein gewünschtes Datum auswählen. Die Eingaben werden innerhalb der Anwendung verwaltet und für die weiteren Ansichten verwendet.
+- Eingabe eines Ausflugsortes und eines Ausflugsdatums.
+- Zentrale Verwaltung der Auswahl im State und Weitergabe an die weiteren Ansichten.
+- Direkter Übergang in die Wetterübersicht.
 
 ### Wetterübersicht
 
-Die Wetterübersicht zeigt Wetterinformationen für den gewählten Ort. Die Daten werden über die öffentliche Open-Meteo-REST-API abgerufen und übersichtlich dargestellt. Ladezustände und mögliche Fehler werden berücksichtigt.
+- Umwandlung des Ortsnamens in geografische Koordinaten über die Open-Meteo Geocoding API und Abruf der Wettervorhersage über die Open-Meteo Forecast API.
+- Darstellung der Wetterdaten in der Komponente `WetterKarte.tsx` (Datum, Tiefst- und Höchsttemperatur, Regenwahrscheinlichkeit, Wetterlage).
+- Behandlung der Zustände *Loading*, *Success* und *Error* inklusive „Neu laden“-Button und Rückkehr zur Startseite bei fehlenden oder ungültigen Wetterdaten.
 
 ### KI-Ausflugsberater
 
-Der KI-Berater erstellt individuelle Empfehlungen anhand der ausgewählten Wetterdaten und Interessen. Dafür wird eine LLM-API eingebunden. Längere Antworten werden mittels Streaming schrittweise angezeigt.
+- Berücksichtigung von Ort, Datum, Wetterdaten sowie frei wählbaren Interessen, gewünschten Aktivitäten und optionalen Nachfragen.
+- Aufbau eines System-Prompts und Anbindung der Google Gemini API mit Streaming-Ausgabe über `fetch()` und `ReadableStream`.
+- Behandlung von Lade-/Streaming-Zuständen, Fehlermeldungen, Verlauf-Reset sowie klare Kennzeichnung als KI-generierte Empfehlung.
 
 ## 3. Verwendete Technologien
 
 | Technologie | Verwendung |
 |---|---|
-| React | Benutzeroberfläche und Komponenten |
-| TypeScript | Typisierung und Programmlogik |
-| Vite | Entwicklungsumgebung und Build |
-| React Router | Navigation zwischen den Ansichten |
-| CSS | Gestaltung der Benutzeroberfläche |
-| Open-Meteo | Öffentliche REST-API für Wetterdaten |
-| LLM-API | Individuelle Ausflugsempfehlungen |
-| Git und GitHub | Versionsverwaltung und Gruppenarbeit |
+| React & TypeScript | Komponentenmodell, Zustandsverwaltung und statische Typisierung |
+| Vite | Entwicklungsumgebung, Dev-Server und Produktions-Build |
+| React Router (`react-router-dom`) | Clientseitiges Routing zwischen Startseite, Wetterübersicht und KI-Ausflugsberater |
+| CSS (`src/index.css`) | Einheitliches Layout, Typografie und Gestaltung aller Ansichten |
+| Open-Meteo Geocoding & Forecast API | Öffentliche REST-API zur Ortsauflösung und Wettervorhersage |
+| Google Gemini API | LLM-API für individuelle Ausflugsempfehlungen inkl. Streaming |
+| ESLint & Git / GitHub | Statische Code-Prüfung, Versionsverwaltung und Gruppenarbeit |
 
-Der konkrete Anbieter der LLM-API wird im Zuge der Implementierung festgelegt.
 
-## 4. Installation und Ausführung
+## 4. Projektstruktur
+
+src/
+  hooks/
+    useAI.ts
+    useWetter.ts
+  komponenten/
+    Navigation.tsx
+    WetterKarte.tsx
+  seiten/
+    KIBerater.tsx
+    Startseite.tsx
+    Wetterseite.tsx
+  typen/
+    ausflug.ts
+    ki.ts
+    wetter.ts
+  utils/
+    kiClient.ts
+    openMeteo.ts
+  App.tsx
+  index.css
+  main.tsx
+
+## 5. Installation und Ausführung
 
 Voraussetzung ist eine aktuelle, mit Vite kompatible Node.js-Version mit npm.
 
 Repository klonen und in das Projektverzeichnis wechseln. Anschließend die Abhängigkeiten installieren:
+
+Lokale Umgebungsvariable für den Gemini-API-Schlüssel anlegen:
+Erstellt im Projekt-Hauptverzeichnis eine .env-Datei (diese ist in .gitignore eingetragen und wird nicht ins GitHub-Repository committet)
+```
+VITE_GEMINI_API_KEY=dein-gemini-api-schluessel
+```
 
 ```bash
 npm install
@@ -69,9 +103,9 @@ npm run lint
 
 Die Anwendung kann über die im Terminal angezeigte lokale Adresse geöffnet werden.
 
-## 5. Aufgabenverteilung
+## 6. Aufgabenverteilung
 
-### Gruppenmitglied Martin Biela-Sattler – React-Anwendung und Benutzerinteraktion
+### Gruppenmitglied Martin Biela-Sattler - React-Anwendung und Benutzerinteraktion
 
 - Erstellung des GitHub-Repositories und Einrichtung der Entwicklungsumgebung.
 - Aufbau der React-Anwendung mit TypeScript und Vite.
@@ -83,7 +117,7 @@ Die Anwendung kann über die im Terminal angezeigte lokale Adresse geöffnet wer
 - Vorbereitung der Wetteranzeige und der Schnittstellen für die API-Integration.
 - Erstellung und Pflege der Projektdokumentation.
 
-### Gruppenmitglied Rainer Frauenschiel – Datenanbindung, KI und Design
+### Gruppenmitglied Rainer Frauenschiel - Datenanbindung, KI und Design
 
 - Integration der Open-Meteo-REST-API.
 - Entwicklung der API-Logik mit Custom Hooks.
@@ -96,20 +130,24 @@ Die Anwendung kann über die im Terminal angezeigte lokale Adresse geöffnet wer
 
 ### Gemeinsame Aufgaben
 
-Die Gruppenmitglieder stimmen die Schnittstellen ab, testen die Anwendung und überprüfen die Anforderungen der Einsendeaufgabe.
+- Abstimmung der Schnittstellen, Typen und Datenflüsse zwischen den Komponenten und Hooks.
+- Gemeinsames Testen der Anwendung, Beheben von Lint-/TypeScript-Hinweisen und Abgleich mit den ESA-2-Anforderungen.
+- Nachvollziehbare Entwicklung über regelmäßige Git-Commits beider Gruppenmitglieder.
 
-Die Entwicklung wird durch regelmäßige Git-Commits beider Gruppenmitglieder dokumentiert.
+## 7. Einsatz von KI
 
-## 6. Einsatz von KI
+### KI in der Anwendung (Laufzeit)
 
-TripWise verwendet eine LLM-API, um Wetterinformationen und Benutzereingaben zu verarbeiten und daraus individuelle Empfehlungen zu erstellen.
+- Verwendete API: Google Gemini API (streamGenerateContent mit SSE-Streaming) über src/utils/kiClient.ts und src/hooks/useAI.ts.
+- Übertragene Daten: Ausgewählter Ort, gewähltes Datum, abgerufene Wetterdaten (falls vorhanden), eingegebene Interessen/Aktivitäten sowie die aktuelle Nachricht/Konversation aus dem KI-Ausflugsberater. Persönliche Daten werden nicht gezielt abgefragt.
+- Verarbeitung und Transparenz: Die Antworten werden gestreamt in der Oberfläche dargestellt; im KI-Ausflugsberater wird darauf hingewiesen, dass Empfehlungen KI-generiert sind und Angaben vor Ort geprüft werden sollten.
+- Schutz von Zugangsdaten: Der API-Schlüssel wird lokal über VITE_GEMINI_API_KEY in .env hinterlegt und nicht in den Quellcode oder ins GitHub-Repository übernommen.
 
-Während der Entwicklung werden KI-Werkzeuge unterstützend eingesetzt. Der konkrete Einsatz, die verwendeten Werkzeuge und die Ergebnisse werden im Projektverlauf dokumentiert. Generierter Code wird durch die Gruppenmitglieder überprüft und getestet.
+### KI-Unterstützung während der Entwicklung
 
-API-Schlüssel werden nicht im GitHub-Repository gespeichert. Für eine Veröffentlichung ist eine sichere Verwaltung vertraulicher Zugangsdaten vorgesehen.
+- Während der Entwicklung wurden KI-gestützte Werkzeuge zur Unterstützung bei Code-Entwürfen, Strukturierung, Debugging (z. B. Behebung von ESLint- und Streaming-Details) sowie Formulierung von Texten eingesetzt.
+- Sämtlicher generierter Code wurde durch die Gruppenmitglieder geprüft, angepasst, getestet und fachlich nachvollzogen, bevor er übernommen wurde.
 
-## 7. Projektstatus
+## 8. Projektstatus
 
-Die React-Anwendung wurde mit TypeScript und Vite eingerichtet. Der Entwicklungsserver sowie der Produktions-Build wurden erfolgreich getestet.
-
-Die weiteren Funktionen werden schrittweise umgesetzt und durch Git-Commits dokumentiert.
+Die Kernfunktionen von TripWise - Orts- und Datumsauswahl, Open-Meteo-Wetterabruf mit Custom Hook und allen drei Zuständen, KI-Ausflugsberater mit Gemini-Streaming und useAI-Hook sowie das einheitliche Layout - sind umgesetzt. Vor der finalen Abgabe (05.12.2026, 23:59 Uhr) erfolgen noch der abschließende Gesamttest sowie die Überprüfung aller Commits und Abgabepunkte.
