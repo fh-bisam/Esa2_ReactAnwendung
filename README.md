@@ -143,7 +143,7 @@ npm run lint
 - Vorbereitung der Wetteranzeige und der Schnittstellen für die API-Integration.
 - Erstellung und Pflege der Projektdokumentation.
 
-### Gruppenmitglied Rainer Frauenschiel – Datenanbindung, KI und Design
+### Gruppenmitglied Rainer Fraunschiel – Datenanbindung, KI und Design
 
 - Integration der Open-Meteo-REST-API.
 - Entwicklung der API-Logik mit Custom Hooks.
